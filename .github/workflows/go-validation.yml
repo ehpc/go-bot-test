@@ -5,6 +5,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,3 +18,24 @@ jobs:
       - run: go build ./...
       - run: GOTOOLCHAIN=go1.26.11 go install golang.org/x/vuln/cmd/govulncheck@latest
       - run: GOTOOLCHAIN=local "$(go env GOPATH)/bin/govulncheck" -scan=module
+  resolve-test-graph:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Resolve patched SQLite module
+        run: |
+          go mod why -m github.com/mattn/go-sqlite3
+          go get github.com/mattn/go-sqlite3@v1.14.53
+          go mod tidy
+          go list -m github.com/mattn/go-sqlite3
+          go test ./...
+          go build ./...
+          echo "RESOLVED_MOD=$(base64 -w0 go.mod)"
+          echo "RESOLVED_SUM=$(base64 -w0 go.sum)"
