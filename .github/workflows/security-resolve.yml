@@ -27,4 +27,5 @@ jobs:
           git add go.mod go.sum
           git diff --cached --quiet && exit 0
           git commit -m "Update vulnerable Go dependencies"
-          git -c http.extraheader="AUTHORIZATION: bearer $GH_TOKEN" push origin HEAD:refs/heads/security/go-dependencies
+          gh auth setup-git
+          git push origin HEAD:refs/heads/security/go-dependencies
