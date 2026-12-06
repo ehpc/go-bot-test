@@ -1,5 +1,5 @@
 # Use an official Golang runtime as a parent image
-FROM golang:1.21.5-bookworm as builder
+FROM golang:1.26.11-bookworm as builder
 
 # Set the working directory to /app
 WORKDIR /app
