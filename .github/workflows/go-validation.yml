@@ -37,5 +37,4 @@ jobs:
           go list -m github.com/mattn/go-sqlite3
           go test ./...
           go build ./...
-          echo "RESOLVED_MOD=$(base64 -w0 go.mod)"
-          echo "RESOLVED_SUM=$(base64 -w0 go.sum)"
+          git diff -- go.mod go.sum
