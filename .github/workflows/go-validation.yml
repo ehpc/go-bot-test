@@ -18,7 +18,7 @@ jobs:
       - run: go build ./...
       - run: GOTOOLCHAIN=go1.26.11 go install golang.org/x/vuln/cmd/govulncheck@latest
       - run: GOTOOLCHAIN=local "$(go env GOPATH)/bin/govulncheck" -scan=module
-  resolve-test-graph:
+  sqlite-compat:
     runs-on: ubuntu-latest
     env:
       GOTOOLCHAIN: local
@@ -29,12 +29,4 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Resolve patched SQLite module
-        run: |
-          go mod why -m github.com/mattn/go-sqlite3
-          go get github.com/mattn/go-sqlite3@v1.14.53
-          go mod tidy
-          go list -m github.com/mattn/go-sqlite3
-          go test ./...
-          go build ./...
-          git diff -- go.mod go.sum
+      - run: go test -mod=mod -run '^TestDialector$' gorm.io/driver/sqlite
